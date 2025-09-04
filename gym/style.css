@@ -1,0 +1,352 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: #222;
+}
+
+.logo img {
+    height: 50px;
+}
+
+.navbar a {
+    color: white;
+    margin: 0 10px;
+    text-decoration: none;
+}
+
+.navbar a:hover {
+    text-decoration: underline;
+}
+
+.banner {
+    background: url('') no-repeat center center/cover;
+    color: white;
+    text-align: center;
+    padding: 80px 20px;
+}
+
+.section {
+    padding: 20px;
+    text-align: center;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+form input, form select, form button {
+    margin: 5px;
+    padding: 10px;
+    width: 250px;
+}
+
+form button {
+    background: green;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+form button:hover {
+    background: darkgreen;
+}
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    line-height: 1.6;
+}
+
+header {
+    background: #222;
+    color: white;
+    padding: 15px 20px;
+}
+
+.navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+}
+
+.nav-links li {
+    margin: 0 15px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+}
+
+.nav-links a:hover {
+    color: #ff4c4c;
+}
+
+.hero {
+    position: relative;
+    height: 60vh;
+    background: url('fitness.jpg') no-repeat center center/cover;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    padding: 20px;
+}
+.hero-logo {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+}
+.hero-logo img {
+    height: 300px;
+    width: auto;
+}
+
+.btn {
+    background: #ff4c4c;
+    color: white;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+}
+
+section {
+    padding: 50px 20px;
+    text-align: center;
+}
+
+.program-list, .trainer-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 20px;
+}
+
+.program-card, .trainer-card {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    width: 300px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.program-card img, .trainer-card img {
+    width: 100%;
+    border-radius: 10px;
+    height: 200px;
+    object-fit: cover;
+}
+
+.contact form {
+    display: flex;
+    flex-direction: column;
+    max-width: 400px;
+    margin: auto;
+}
+
+.contact input, .contact textarea {
+    margin: 10px 0;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+footer {
+    background: #222;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+.banner {
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: white;
+    position: relative;
+    padding: 80px 20px;
+}
+
+.banner .overlay {
+    background-color: rgba(0,0,0,0.6);
+    padding: 40px;
+    border-radius: 10px;
+}
+.membership.banner .overlay {
+    background-color: rgba(0,0,0,0.6);
+    padding: 40px;
+    border-radius: 10px;
+}
+
+#about.banner {
+    background-image: url('401744-fitness-hd-wallpaper-and-background-image.jpg');
+}
+
+#programs.banner {
+    background-image: url('pngtree-rows-of-dumbbells-in-the-gym-image_15662386.jpg');
+}
+
+#trainers.banner {
+    background-image: url('images/trainers-banner.jpg');
+}
+#membership.banner {
+    background-image: url('gym-fitness-membership-card-template-3.jpg');
+    text-emphasis-color: red;
+}
+#section.banner {
+    background-image: url('booking9399977-612x612.jpg');
+}
+#contact.banner {
+    background-image: url('contact.jpg');
+}
+.banner h2 {
+    font-size: 2.2rem;
+    margin-bottom: 20px;
+}
+
+.banner p {
+    font-size: 1.1rem;
+    max-width: 700px;
+    margin: auto;
+}
+
+.banner .program-card, 
+.banner .trainer-card {
+    background: rgba(240, 9, 9, 0.9);
+}
+
+@media (max-width: 768px) {
+    .program-list, .trainer-list {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .hero h1 {
+        font-size: 1.8rem;
+    }
+}
+/* Membership Section */
+.membership {
+
+    background: #f5f5f5;
+    padding: 50px 20px;
+}
+
+.plans {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.plan-card {
+    background: rgb(222, 14, 14);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    width: 250px;
+    text-align: center;
+}
+
+.plan-card h3 {
+    margin-bottom: 10px;
+    color: #180505;
+}
+.membership.banner h2 {
+    color: blue;
+}
+.contact.banner h2 {
+    color: white;
+}
+.section.banner h2 {
+    color: white;
+}
+.plan-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+/* Booking Form */
+form {
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+    margin: 20px auto;
+}
+
+form input, form select, form button {
+    padding: 10px;
+    margin: 5px 0;
+    
+}
+.btn {
+    background-color: #ff4c4c;
+    color: #ccc;
+}
+.customers {
+    padding: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+table, th, td {
+    border: 1px solid #ccc;
+}
+
+th, td {
+    padding: 10px;
+    text-align: center;
+}
+
+#customerTable button {
+    padding: 5px 10px;
+    border: none;
+    background: #007bff;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+#customerTable button:hover {
+    background: #0056b3;
+}
+
+/* Customer Table */
+.customers {
+    padding: 50px 20px;
+}
+
+#customerTable {
+    width: 90%;
+    margin: auto;
+    border-collapse: collapse;
+}
+
+#customerTable th, #customerTable td {
+    border: 1px solid #ccc;
+    padding: 10px;
+    text-align: center;
+}

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Random Quiz</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#111833;
+      --text:#e8eaf4;
+      --muted:#a9b0c7;
+      --accent:#7c8cff;
+      --good:#2ecc71;
+      --bad:#ff5c5c;
+      --warn:#ffb84d;
+      --ring: 0 0 0 3px rgba(124,140,255,.35);
+      --radius:18px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial; color:var(--text); background: radial-gradient(1200px 700px at 90% -10%, #1a2250 0%, transparent 60%), linear-gradient(180deg,#0a0e1a, #0b1020);
+      min-height:100svh; display:grid; place-items:center; padding:24px;
+    }
+    .app{width:min(920px,100%);}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)); border:1px solid rgba(255,255,255,.08); box-shadow:0 20px 60px rgba(0,0,0,.35); border-radius:var(--radius); overflow:hidden}
+    header{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 22px; background:rgba(255,255,255,.02); border-bottom:1px solid rgba(255,255,255,.06)}
+    header h1{font-size:20px; margin:0; letter-spacing:.3px}
+    .pill{font-size:12px; color:var(--muted); border:1px solid rgba(255,255,255,.1); padding:6px 10px; border-radius:999px}
+    .progress{height:8px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden}
+    .progress > div{height:100%; width:0%; background:linear-gradient(90deg, var(--accent), #5ce1ff); transition:width .35s ease}
+    main{padding:24px}
+
+    .question-wrap{display:grid; gap:18px}
+    .q-meta{display:flex; justify-content:space-between; align-items:center; gap:16px}
+    .q-text{font-size:22px; line-height:1.35}
+    .options{display:grid; gap:12px; margin-top:4px}
+    .option{position:relative; display:flex; align-items:center; gap:12px; background:rgba(255,255,255,.02); border:1px solid rgba(255,255,255,.09); padding:14px 16px; border-radius:14px; cursor:pointer; transition:transform .08s ease, border-color .2s ease, background .2s ease}
+    .option:active{transform:scale(.997)}
+    .option[aria-disabled="true"]{cursor:not-allowed; opacity:.9}
+    .option input{appearance:none; width:18px; height:18px; border-radius:4px; border:2px solid rgba(255,255,255,.3); display:grid; place-items:center}
+    .option input::after{content:""; width:10px; height:10px; border-radius:2px; transform:scale(0); transition:transform .15s ease}
+    .option:hover{border-color:rgba(255,255,255,.2)}
+
+    .option.correct{border-color:rgba(46,204,113,.7); background:rgba(46,204,113,.12)}
+    .option.correct input{border-color:var(--good)}
+    .option.correct input::after{background:var(--good); transform:scale(1)}
+
+    .option.wrong{border-color:rgba(255,92,92,.6); background:rgba(255,92,92,.14)}
+    .option.wrong input{border-color:var(--bad)}
+    .option.wrong input::after{background:var(--bad); transform:scale(1)}
+
+    .explain{font-size:14px; color:var(--muted); border-left:3px solid rgba(255,255,255,.2); padding:10px 12px; background:rgba(255,255,255,.03); border-radius:10px}
+
+    .controls{display:flex; gap:12px; align-items:center; justify-content:space-between; margin-top:18px}
+    .left, .right{display:flex; gap:12px; align-items:center}
+
+    button{appearance:none; border:none; padding:12px 16px; border-radius:12px; background:rgba(255,255,255,.06); color:var(--text); cursor:pointer; font-weight:600; letter-spacing:.2px; border:1px solid rgba(255,255,255,.1)}
+    button:hover{filter:brightness(1.1)}
+    button:focus-visible{outline:none; box-shadow:var(--ring)}
+    .primary{background:linear-gradient(180deg, var(--accent), #5c7cff); border:1px solid rgba(124,140,255,.6)}
+    .ghost{background:transparent}
+
+    .hidden{display:none !important}
+
+    /* results */
+    .center{display:grid; place-items:center; text-align:center; padding:28px}
+    .score{font-size:56px; margin:6px 0 0}
+    .grid{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; margin-top:14px}
+    .tile{background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:14px}
+
+    @media (max-width:720px){
+      .grid{grid-template-columns:1fr}
+      .q-text{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app card" role="application" aria-label="Random Quiz App">
+    <header>
+      <h1>🎯 Random Quiz</h1>
+      <div class="pill" id="meta">0/0 · <span id="timer">00:00</span></div>
+    </header>
+
+    <div class="progress"><div id="bar"></div></div>
+
+    <main id="screen-quiz">
+      <div class="question-wrap" id="qwrap" aria-live="polite"></div>
+      <div class="controls">
+        <div class="left">
+          <button id="btn-skip" class="ghost" title="Skip this question">Skip ↷</button>
+        </div>
+        <div class="right">
+          <button id="btn-prev" class="ghost">← Prev</button>
+          <button id="btn-next" class="primary">Next →</button>
+        </div>
+      </div>
+    </main>
+
+    <main id="screen-result" class="hidden center">
+      <div>
+        <p class="pill" id="summary-pill">Your Result</p>
+        <h2 class="score" id="score"></h2>
+        <p id="remark" style="margin:6px 0 14px; color:var(--muted)"></p>
+        <div class="grid">
+          <div class="tile">✅ Correct: <b id="correct"></b></div>
+          <div class="tile">❌ Wrong: <b id="wrong"></b></div>
+          <div class="tile">⏭️ Skipped: <b id="skipped"></b></div>
+          <div class="tile">⏱️ Time: <b id="time"></b></div>
+        </div>
+        <div style="margin-top:18px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
+          <button id="btn-review">Review Answers</button>
+          <button id="btn-again" class="primary">Play Again</button>
+        </div>
+      </div>
+    </main>
+
+    <main id="screen-review" class="hidden" style="padding:20px">
+      <h3 style="margin:4px 0 12px">📋 Review</h3>
+      <div id="review"></div>
+      <div class="controls" style="margin-top:18px">
+        <div></div>
+        <div class="right"><button id="btn-back-results" class="ghost">Back to Results</button></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // ----- Quiz Data (edit/extend freely) -----
+    const QUESTION_BANK = [
+      { q: 'Which language runs in a web browser?', options: ['Java', 'C', 'Python', 'JavaScript'], answer: 3, explain: 'JavaScript is the native language of the web runtime.' },
+      { q: 'What does CSS stand for?', options: ['Computer Style Sheets', 'Cascading Style Sheets', 'Creative Style System', 'Colorful Style Syntax'], answer: 1, explain: 'CSS = Cascading Style Sheets.' },
+      { q: 'Inside which HTML element do we put the JavaScript?', options: ['<javascript>', '<js>', '<script>', '<code>'], answer: 2, explain: 'Use the <script> element for JS.' },
+      { q: 'Which HTML tag is used to define an important text?', options: ['<strong>', '<i>', '<mark>', '<em>'], answer: 0, explain: '<strong> indicates importance (typically bold).'},
+      { q: 'Which property is used to change text color in CSS?', options: ['font-style', 'text-color', 'color', 'font-color'], answer: 2, explain: 'Use the CSS property color: ...' },
+      { q: 'How do you write an arrow function in JS?', options: ['function => () {}', '() => {}', '=> function() {}', '() -> {}'], answer: 1, explain: 'Arrow function syntax: () => { }' },
+      { q: 'Which method converts JSON string to object?', options: ['JSON.stringify()', 'JSON.parse()', 'Object.fromJSON()', 'toJSON()'], answer: 1, explain: 'JSON.parse converts a JSON string to a JS object.' },
+      { q: 'Which symbol is used for comments in CSS?', options: ['// comment', '<!-- comment -->', '/* comment */', '# comment'], answer: 2, explain: 'CSS comments use /* ... */' },
+      { q: 'Which HTTP status code means “Not Found”?', options: ['200', '301', '404', '500'], answer: 2, explain: '404 indicates the resource was not found.' },
+      { q: 'What does HTML stand for?', options: ['Hyperlinks and Text Markup Language', 'Hyper Text Markup Language', 'Home Tool Markup Language', 'Hyper Transfer Markup Language'], answer: 1, explain: 'HTML = Hyper Text Markup Language.' },
+      { q: 'Which array method creates a new array with results of calling a function on every element?', options: ['forEach', 'map', 'filter', 'reduce'], answer: 1, explain: 'map transforms elements and returns a new array.' },
+      { q: 'Which CSS layout is best for two-dimensional layouts?', options: ['Flexbox', 'Grid', 'Float', 'Table'], answer: 1, explain: 'CSS Grid is designed for 2D layouts; Flexbox excels at 1D.' },
+    ];
+
+    // ----- Config -----
+    const QUIZ_LENGTH = 8; // how many questions per run
+
+    // ----- State -----
+    let questions = [];
+    let index = 0;
+    const user = []; // {pick, correct}
+    let correctCount = 0, wrongCount = 0, skipCount = 0;
+    let startTime = Date.now();
+
+    // ----- Helpers -----
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+    const formatTime = ms => {
+      const s = Math.floor(ms/1000); const m = Math.floor(s/60); const r = s%60;
+      return `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+    };
+
+    function shuffle(arr){
+      for(let i=arr.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+      return arr;
+    }
+
+    function pickRandomQuestions(){
+      const pool = shuffle([...QUESTION_BANK]);
+      return pool.slice(0, Math.min(QUIZ_LENGTH, pool.length));
+    }
+
+    function updateMeta(){
+      $('#meta').innerHTML = `${index+1}/${questions.length} · <span id="timer">${formatTime(Date.now()-startTime)}</span>`;
+      const pct = ((index)/questions.length)*100; $('#bar').style.width = pct + '%';
+    }
+
+    // Render current question
+    function renderQuestion(){
+      const q = questions[index];
+      const wrap = $('#qwrap');
+      wrap.innerHTML = '';
+
+      const meta = document.createElement('div');
+      meta.className='q-meta';
+      meta.innerHTML = `<span class="pill">Question ${index+1} of ${questions.length}</span>`;
+
+      const h = document.createElement('div');
+      h.className='q-text';
+      h.textContent = q.q;
+
+      const opts = document.createElement('div');
+      opts.className='options';
+
+      q.options.forEach((opt, i)=>{
+        const row = document.createElement('label');
+        row.className='option';
+        row.setAttribute('role','button');
+        row.setAttribute('tabindex','0');
+
+        const box = document.createElement('input');
+        box.setAttribute('type','checkbox');
+        box.setAttribute('aria-hidden','true');
+        row.appendChild(box);
+
+        const span = document.createElement('span');
+        span.textContent = opt;
+        row.appendChild(span);
+
+        row.addEventListener('click', ()=> choose(i, row));
+        row.addEventListener('keypress', (e)=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); choose(i, row);} });
+
+        opts.appendChild(row);
+      });
+
+      wrap.append(meta, h, opts);
+      updateMeta();
+    }
+
+    function lockOptions(){
+      $$('#qwrap .option').forEach(el=>{
+        el.setAttribute('aria-disabled','true');
+        el.style.pointerEvents='none';
+      });
+    }
+
+    function choose(pickIndex, rowEl){
+      const q = questions[index];
+      if(user[index]) return; // already answered/skipped
+
+      const correct = pickIndex === q.answer;
+      user[index] = { pick: pickIndex, correct, q };
+
+      // Visual feedback
+      const rows = $$('#qwrap .option');
+      rows.forEach((r, i)=>{
+        if(i === q.answer) r.classList.add('correct');
+        if(i === pickIndex && !correct) r.classList.add('wrong');
+      });
+
+      // Explanation
+      const expl = document.createElement('div');
+      expl.className='explain';
+      expl.textContent = q.explain;
+      $('#qwrap').appendChild(expl);
+
+      // Update counts and lock
+      if(correct) correctCount++; else wrongCount++;
+      lockOptions();
+
+      // auto-advance after short delay (optional)
+      setTimeout(()=> goNext(true), 600);
+    }
+
+    function skip(){
+      if(!user[index]){ user[index] = { pick: null, correct: false, q: questions[index] }; skipCount++; }
+      goNext();
+    }
+
+    function goNext(auto=false){
+      if(index < questions.length-1){
+        index++; renderQuestion();
+      } else if(!auto) {
+        // if last question and user pressed next manually before answering, count as skip
+        if(!user[index]){ user[index] = { pick: null, correct: false, q: questions[index] }; skipCount++; }
+        showResult();
+      } else {
+        showResult();
+      }
+    }
+
+    function goPrev(){
+      if(index>0){ index--; renderQuestion(); restoreStateForCurrent(); }
+    }
+
+    function restoreStateForCurrent(){
+      const u = user[index];
+      if(!u) return;
+      const rows = $$('#qwrap .option');
+      rows.forEach((r,i)=>{
+        if(i === u.q.answer) r.classList.add('correct');
+        if(u.pick!==null && i === u.pick && !u.correct) r.classList.add('wrong');
+      });
+      if(u.pick!==null){
+        lockOptions();
+        const expl = document.createElement('div');
+        expl.className='explain'; expl.textContent = u.q.explain; $('#qwrap').appendChild(expl);
+      }
+    }
+
+    function showResult(){
+      const total = questions.length;
+      const elapsed = Date.now()-startTime;
+      const score = Math.round((correctCount/total)*100);
+      $('#screen-quiz').classList.add('hidden');
+      $('#screen-result').classList.remove('hidden');
+      $('#bar').style.width = '100%';
+
+      $('#score').textContent = score + '%';
+      $('#correct').textContent = correctCount;
+      $('#wrong').textContent = wrongCount;
+      $('#skipped').textContent = skipCount;
+      $('#time').textContent = formatTime(elapsed);
+      $('#summary-pill').textContent = `Completed ${total} Questions`;
+      $('#remark').textContent = score >= 80 ? 'Excellent! 🚀' : score >= 60 ? 'Nice work! 💪' : score >= 40 ? 'Keep practicing. ✨' : 'Try again—you got this! 🔁';
+    }
+
+    function buildReview(){
+      const wrap = $('#review');
+      wrap.innerHTML = '';
+      user.forEach((u, idx)=>{
+        const box = document.createElement('div');
+        box.className='tile'; box.style.marginBottom='10px';
+        const title = document.createElement('div');
+        title.style.marginBottom='8px';
+        title.innerHTML = `<b>Q${idx+1}.</b> ${u.q.q}`;
+
+        const you = document.createElement('div');
+        const picked = u.pick===null ? '<i>Skipped</i>' : u.q.options[u.pick];
+        const correctTxt = u.q.options[u.q.answer];
+        you.innerHTML = `You: ${picked} ${u.correct? '✅' : '❌'} · Correct: <b>${correctTxt}</b>`;
+
+        const exp = document.createElement('div'); exp.className='explain'; exp.textContent = u.q.explain;
+        box.append(title, you, exp);
+        wrap.appendChild(box);
+      });
+    }
+
+    function reset(){
+      questions = pickRandomQuestions();
+      index = 0; user.length = 0; correctCount = wrongCount = skipCount = 0;
+      startTime = Date.now();
+      $('#screen-result').classList.add('hidden');
+      $('#screen-review').classList.add('hidden');
+      $('#screen-quiz').classList.remove('hidden');
+      renderQuestion();
+    }
+
+    // ----- Event bindings -----
+    $('#btn-next').addEventListener('click', ()=> goNext());
+    $('#btn-prev').addEventListener('click', goPrev);
+    $('#btn-skip').addEventListener('click', skip);
+
+    $('#btn-again').addEventListener('click', reset);
+    $('#btn-review').addEventListener('click', ()=>{ buildReview(); $('#screen-result').classList.add('hidden'); $('#screen-review').classList.remove('hidden'); });
+    $('#btn-back-results').addEventListener('click', ()=>{ $('#screen-review').classList.add('hidden'); $('#screen-result').classList.remove('hidden'); });
+
+    // Live timer
+    setInterval(()=>{ const t = $('#timer'); if(t) t.textContent = formatTime(Date.now()-startTime); }, 1000);
+
+    // Boot
+    reset();
+  </script>
+</body>
+</html>
